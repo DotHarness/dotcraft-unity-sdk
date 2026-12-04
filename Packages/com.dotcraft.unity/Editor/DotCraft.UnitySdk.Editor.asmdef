@@ -1,0 +1,9 @@
+{
+  "name": "DotCraft.UnitySdk.Editor",
+  "rootNamespace": "DotCraft.UnitySdk.Editor",
+  "references": [
+    "DotCraft.UnitySdk"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true
+}

@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="TowerDefense.uss" />
+    <ui:VisualElement class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="ai-board-overlay" class="ai-board-overlay" picking-mode="Ignore" />
+        <ui:VisualElement class="top-bar">
+            <ui:VisualElement class="stats-row">
+                <ui:Label name="hp-label" text="Base 20/20" class="stat-text" />
+                <ui:Label text="·" class="stat-sep" />
+                <ui:Label name="gold-label" text="Gold 210" class="stat-text" />
+                <ui:Label text="·" class="stat-sep" />
+                <ui:Label name="wave-label" text="Wave 1/6" class="stat-text" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="controls-row">
+                <ui:Button name="speed-btn" text="1x" class="neutral-btn" />
+                <ui:Button name="auto-btn" text="Auto: On" class="neutral-btn neutral-btn-active" />
+                <ui:Button name="restart-btn" text="Restart" class="neutral-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="middle-layer" picking-mode="Ignore">
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:VisualElement name="commander-card" class="commander-card">
+                <ui:Label name="ai-speech" text="Awaiting orders." class="ai-speech" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="bottom-wrap" picking-mode="Ignore">
+            <ui:VisualElement class="command-bar">
+                <ui:TextField name="command-input" class="command-input" />
+                <ui:Button name="send-btn" text="Send" class="neutral-btn send-btn" />
+                <ui:Button name="cancel-btn" text="Stop" class="neutral-btn hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="setup-banner" class="setup-banner hidden">
+            <ui:Label name="setup-text" text="Set an API key in TowerDefenseConfig." class="setup-text" />
+            <ui:Button name="retry-btn" text="Retry" class="neutral-btn" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="result-overlay" class="modal-overlay hidden">
+            <ui:VisualElement class="modal-card">
+                <ui:Label name="result-title" text="Defense held" class="modal-title" />
+                <ui:Label name="result-summary" text="" class="modal-body" />
+                <ui:Button name="play-again-btn" text="Play again" class="neutral-btn modal-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
