@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d4c2b0f70453124ea5860f99030fed4, type: 3}
+  m_Name: TowerDefenseAssets
+  m_EditorClassIdentifier: DotCraft.UnitySdk.Samples.TowerDefense::DotCraft.UnitySdk.Samples.TowerDefense.TowerDefenseAssets
+  KenneyMaterial: {fileID: 2100000, guid: 5a6ddad9b3389fb4a9e17c6e05ee3da2, type: 2}
+  EffectsShader: {fileID: 4800000, guid: a75f0089f4f04a90994c3c30609c3ee6, type: 3}
+  TileGrass: {fileID: 919132149155446097, guid: b695226af9359c24bafc82311db674e6, type: 3}
+  TileCrystal: {fileID: 919132149155446097, guid: d5c237984a00f1d4497f31bbb9845b59, type: 3}
+  TileTree: {fileID: 919132149155446097, guid: 1fddca4d54535ef468f2a761865b729f, type: 3}
+  TileTreeDouble: {fileID: 919132149155446097, guid: e557a28fb16240a4f99e77f8b1d869bc, type: 3}
+  TileTreeQuad: {fileID: 919132149155446097, guid: 1affb290fead13949979bd1228c37977, type: 3}
+  TileRock: {fileID: 919132149155446097, guid: 7c363e360cc441448aefb0cdf5936b44, type: 3}
+  DetailCrystalLarge: {fileID: 919132149155446097, guid: 686ae99feb1377748be479b07a03c609, type: 3}
+  SelectionPad: {fileID: 919132149155446097, guid: 35ebaa85f803ea044a2a6372469c7d10, type: 3}
+  TowerBaseRound: {fileID: 919132149155446097, guid: 32aa4e332dedbcf4dafedb8237e839f8, type: 3}
+  TowerBaseSquare: {fileID: 919132149155446097, guid: 08d70f85f6ad49147b81dc7b53a1a1a2, type: 3}
+  TowerBaseHeavy: {fileID: 919132149155446097, guid: de881d2e2bbc75f4a82a5311c2e42c97, type: 3}
+  TowerCrystalTop: {fileID: 919132149155446097, guid: 0d1a07a143cf2bc4eb3e91e970c5efd7, type: 3}
+  WeaponBallista: {fileID: 919132149155446097, guid: 6eeae92cee984e84883014c950828a26, type: 3}
+  WeaponCannon: {fileID: 919132149155446097, guid: 002ed0291d379664a95ab69b9c2e3a85, type: 3}
+  WeaponTurret: {fileID: 919132149155446097, guid: 4fe2f4feec8eeea40827080c3f3d99fe, type: 3}
+  AmmoArrow: {fileID: 919132149155446097, guid: 539d6daa05946284b97db18e30110e9b, type: 3}
+  AmmoCannonball: {fileID: 919132149155446097, guid: 9d8dab4170af1eb4b846074d7b0947d1, type: 3}
+  AmmoBullet: {fileID: 919132149155446097, guid: 57aa178b38bbe1940bac882dba8c6bf6, type: 3}
+  EnemyScout: {fileID: 919132149155446097, guid: bf10df53b224b444991a1d29e7b69caa, type: 3}
+  EnemyRaider: {fileID: 919132149155446097, guid: 0204b627c75719e46b8c978b4e7738b3, type: 3}
+  EnemyJuggernaut: {fileID: 919132149155446097, guid: 724c8cde6b8979d49af61a5d66105a73, type: 3}
+  EnemyBoss: {fileID: 919132149155446097, guid: ea5b39604513adb4dab8e189955b9e92, type: 3}

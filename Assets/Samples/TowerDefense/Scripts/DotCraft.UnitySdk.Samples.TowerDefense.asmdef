@@ -1,0 +1,20 @@
+{
+    "name": "DotCraft.UnitySdk.Samples.TowerDefense",
+    "rootNamespace": "DotCraft.UnitySdk.Samples.TowerDefense",
+    "references": [
+        "GUID:8dacfaf9d4214c3ba2a1edf6395afbf2",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

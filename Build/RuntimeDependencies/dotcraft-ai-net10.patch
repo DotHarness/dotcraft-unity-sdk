@@ -1,0 +1,27 @@
+diff --git a/src/DotCraft.Agents.OpenAI/DotCraft.Agents.OpenAI.csproj b/src/DotCraft.Agents.OpenAI/DotCraft.Agents.OpenAI.csproj
+index e9237a0b9..14d0c87f9 100644
+--- a/src/DotCraft.Agents.OpenAI/DotCraft.Agents.OpenAI.csproj
++++ b/src/DotCraft.Agents.OpenAI/DotCraft.Agents.OpenAI.csproj
+@@ -23,3 +23,3 @@
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
++    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+     <PackageReference Include="OpenAI" Version="2.15.0" />
+diff --git a/src/DotCraft.Agents/DotCraft.Agents.csproj b/src/DotCraft.Agents/DotCraft.Agents.csproj
+index 87697e7a4..0cc68007a 100644
+--- a/src/DotCraft.Agents/DotCraft.Agents.csproj
++++ b/src/DotCraft.Agents/DotCraft.Agents.csproj
+@@ -24,3 +24,3 @@
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
++    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.0" />
+   </ItemGroup>
+diff --git a/src/DotCraft.Core/DotCraft.Core.csproj b/src/DotCraft.Core/DotCraft.Core.csproj
+index 31033b0b7..09b53284a 100644
+--- a/src/DotCraft.Core/DotCraft.Core.csproj
++++ b/src/DotCraft.Core/DotCraft.Core.csproj
+@@ -33,3 +33,3 @@
+     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+-    <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
++    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.0" />
+     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.10" />

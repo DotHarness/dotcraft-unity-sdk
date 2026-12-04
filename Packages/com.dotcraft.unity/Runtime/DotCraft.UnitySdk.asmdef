@@ -1,0 +1,14 @@
+{
+  "name": "DotCraft.UnitySdk",
+  "rootNamespace": "DotCraft.UnitySdk",
+  "includePlatforms": ["Editor", "WindowsStandalone64"],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "DotCraft.Harness.dll",
+    "DotCraft.Core.dll",
+    "DotCraft.Agents.dll",
+    "Microsoft.Extensions.AI.Abstractions.dll",
+    "Microsoft.Extensions.Hosting.dll",
+    "Microsoft.Extensions.Hosting.Abstractions.dll"
+  ]
+}
