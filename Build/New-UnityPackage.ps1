@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)]
     [string]$UnityEditor,
-    [switch]$PrepareProject
+    [switch]$PrepareProject,
+    [string]$RestoreConfigFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,7 +18,11 @@ if (!(Test-Path (Join-Path $editorFramework 'System.Private.CoreLib.dll')) -or
 }
 
 $project = Join-Path $PSScriptRoot 'RuntimeDependencies/RuntimeDependencies.csproj'
-& dotnet restore $project --locked-mode
+$restore = @('restore', $project, '--locked-mode')
+if ($RestoreConfigFile) {
+    $restore += @('--configfile', (Get-Item -LiteralPath $RestoreConfigFile).FullName)
+}
+& dotnet @restore
 if ($LASTEXITCODE -ne 0) { throw 'Locked dependency restore failed.' }
 $assets = Get-Content -Raw (Join-Path (Split-Path -Parent $project) 'obj/project.assets.json') | ConvertFrom-Json -AsHashtable
 $graph = $assets.targets['net10.0/win-x64']
@@ -122,6 +127,9 @@ try {
             Where-Object Name -notin 'Plugins', 'Plugins.meta' |
             Where-Object Name -notlike '*.gen.csproj*' |
             Copy-Item -Destination $destination -Recurse
+    }
+    if (!$PrepareProject) {
+        Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $content
     }
     $pluginRoot = Join-Path $content 'Runtime/Plugins'
     $contributed = [System.Collections.Generic.List[string]]::new()

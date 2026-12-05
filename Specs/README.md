@@ -12,3 +12,4 @@
 | --- | --- |
 | Game-facing sessions, turn events, application tools, cancellation, and recovery | [Agent turns and game tools](workflows/agent-turns-and-game-tools.md) |
 | Editor Agent Trace, capture lifecycle, and diagnostic data | [Agent Trace](workflows/agent-trace.md) |
+| Validating, publishing, and downloading a versioned UPM archive | [Unity SDK release](workflows/unity-sdk-release.md) |
