@@ -1,17 +1,15 @@
 # Release the Unity SDK
 
-Build the UPM archive locally, then push a version tag to publish it through GitHub Releases.
+The **Release Unity SDK** workflow builds the UPM archive without installing Unity. Users download it from GitHub Releases and select **Install package from tarball** in Unity Package Manager.
 
-1. Set the release version in [package.json](../Packages/com.dotcraft.unity/package.json).
-2. From the repository root, use PowerShell 7 and the .NET SDK bundled with the Editor pinned in [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt). Run the package builder with the path to that Editor. If any locked NuGet packages come from a local feed, pass its NuGet configuration with `-RestoreConfigFile`.
+1. Set the release version in [package.json](../Packages/com.dotcraft.unity/package.json) and push the change.
+2. Run **Release Unity SDK** manually to build the `unity-upm` artifact without publishing.
+3. Push the matching version tag, for example `v0.1.0`. The workflow builds and attaches the archive and its SHA-256 checksum to the release.
 
-   ```powershell
-   $editor = 'C:/path/to/Unity/Editor/Unity.exe'
-   $env:PATH = "$(Split-Path $editor)/Data/DotNetSdk;$env:PATH"
-   ./Build/New-UnityPackage.ps1 -UnityEditor $editor
-   ```
+To build locally, install Git, PowerShell 7.4 or later, and the [.NET SDK pinned for packaging](global.json). Run from the repository root:
 
-   The builder reads the Editor and Windows CoreCLR framework files without launching Unity.
-3. Commit the generated `Build/artifacts/com.dotcraft.unity-<version>.tgz` under `Build/releases/` along with the manifest. Push the commit, then push its matching tag (for example, `v0.1.0` for version `0.1.0`).
+```powershell
+./Build/New-UnityRelease.ps1
+```
 
-The **Release Unity SDK** workflow attaches that archive and its SHA-256 checksum to the release. Users install the archive in Unity Package Manager with **Install package from tarball**.
+The archive is written to `Build/artifacts/`. If the supported Unity version changes, update the framework DLL inventory under [RuntimeDependencies](RuntimeDependencies) from the matching Editor and Windows x64 CoreCLR Player.

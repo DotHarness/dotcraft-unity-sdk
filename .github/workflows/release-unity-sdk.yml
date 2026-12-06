@@ -1,39 +1,85 @@
 name: Release Unity SDK
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*.*.*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  publish:
+  package:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      unity_version: ${{ steps.version.outputs.unity_version }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - name: Publish the UPM archive
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Read the package version
+        id: version
         run: |
           set -euo pipefail
           version="$(jq -er '.version' Packages/com.dotcraft.unity/package.json)"
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::The tag must match the package version: v$version."
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "unity_version=$(awk '/^m_EditorVersion:/ { print $2 }' ProjectSettings/ProjectVersion.txt)" >> "$GITHUB_OUTPUT"
 
-          cd Build/releases
-          archive="com.dotcraft.unity-$version.tgz"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: Build/global.json
+
+      - name: Build and package
+        shell: pwsh
+        run: ./Build/New-UnityRelease.ps1
+
+      - name: Generate checksum
+        working-directory: Build/artifacts
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          archive="com.dotcraft.unity-$VERSION.tgz"
           sha256sum "$archive" > "$archive.sha256"
-          unity_version="$(awk '/^m_EditorVersion:/ { print $2 }' ../../ProjectSettings/ProjectVersion.txt)"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-upm
+          path: |
+            Build/artifacts/com.dotcraft.unity-${{ steps.version.outputs.version }}.tgz
+            Build/artifacts/com.dotcraft.unity-${{ steps.version.outputs.version }}.tgz.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: unity-upm
+
+      - name: Publish the UPM archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+          UNITY_VERSION: ${{ needs.package.outputs.unity_version }}
+        run: |
+          set -euo pipefail
+          archive="com.dotcraft.unity-$VERSION.tgz"
           flags=()
-          if [[ "${version%%+*}" == *-* ]]; then flags+=(--prerelease); fi
+          if [[ "${VERSION%%+*}" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
             --verify-tag --title "DotCraft for Unity $GITHUB_REF_NAME" \
-            --notes "For Unity $unity_version with CoreCLR on Windows x64. Download the .tgz and select Install package from tarball in Unity Package Manager." \
+            --notes "For Unity $UNITY_VERSION with CoreCLR on Windows x64. Download the .tgz and select Install package from tarball in Unity Package Manager." \
             "${flags[@]}"

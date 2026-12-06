@@ -1,23 +1,34 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Archive')]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'PrepareProject')]
     [string]$UnityEditor,
+    [Parameter(Mandatory, ParameterSetName = 'PrepareProject')]
     [switch]$PrepareProject,
+    [string]$RuntimeProject = (Join-Path $PSScriptRoot 'RuntimeDependencies/RuntimeDependencies.csproj'),
     [string]$RestoreConfigFile
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$editor = Get-Item -LiteralPath $UnityEditor
-$editorRoot = $editor.Directory.FullName
-$editorFramework = Join-Path $editorRoot 'CoreCLR/lib'
-$playerFramework = Join-Path $editorRoot 'Data/PlaybackEngines/windowsstandalonesupport/Variations/CoreCLRShared/x64/CoreCLR/lib'
-if (!(Test-Path (Join-Path $editorFramework 'System.Private.CoreLib.dll')) -or
-    !(Test-Path (Join-Path $playerFramework 'System.Private.CoreLib.dll'))) {
-    throw 'Select a Unity 7 CoreCLR Editor with Windows x64 Player build support installed.'
+if ($PrepareProject) {
+    $editorRoot = (Get-Item -LiteralPath $UnityEditor).DirectoryName
+    $editorFramework = Join-Path $editorRoot 'CoreCLR/lib'
+    $playerFramework = Join-Path $editorRoot 'Data/PlaybackEngines/windowsstandalonesupport/Variations/CoreCLRShared/x64/CoreCLR/lib'
+    if (!(Test-Path (Join-Path $editorFramework 'System.Private.CoreLib.dll')) -or
+        !(Test-Path (Join-Path $playerFramework 'System.Private.CoreLib.dll'))) {
+        throw 'Select a Unity 7 CoreCLR Editor with Windows x64 Player build support installed.'
+    }
+    $framework = @(Get-ChildItem $editorFramework -File -Filter '*.dll' | ForEach-Object Name)
+    $playerFrameworkNames = @(Get-ChildItem $playerFramework -File -Filter '*.dll' | ForEach-Object Name)
+    if (Compare-Object $framework $playerFrameworkNames) {
+        throw 'Unity Editor and Windows x64 Player disagree on framework DLLs. Review the support matrix.'
+    }
+} else {
+    $version = (Get-Content (Join-Path $repo 'ProjectSettings/ProjectVersion.txt') -TotalCount 1).Split(' ')[1]
+    $framework = Get-Content -LiteralPath (Join-Path $PSScriptRoot "RuntimeDependencies/unity-$version-framework.txt")
 }
 
-$project = Join-Path $PSScriptRoot 'RuntimeDependencies/RuntimeDependencies.csproj'
+$project = (Get-Item -LiteralPath $RuntimeProject).FullName
 $restore = @('restore', $project, '--locked-mode')
 if ($RestoreConfigFile) {
     $restore += @('--configfile', (Get-Item -LiteralPath $RestoreConfigFile).FullName)
@@ -27,12 +38,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Locked dependency restore failed.' }
 $assets = Get-Content -Raw (Join-Path (Split-Path -Parent $project) 'obj/project.assets.json') | ConvertFrom-Json -AsHashtable
 $graph = $assets.targets['net10.0/win-x64']
 if (!$graph) { throw 'The Windows x64 runtime graph is missing.' }
-
-$framework = @(Get-ChildItem $editorFramework -File -Filter '*.dll' | ForEach-Object Name)
-$playerFrameworkNames = @(Get-ChildItem $playerFramework -File -Filter '*.dll' | ForEach-Object Name)
-if (Compare-Object $framework $playerFrameworkNames) {
-    throw 'Unity Editor and Windows x64 Player disagree on framework DLLs. Review the support matrix.'
-}
 
 $shellPackages = @($graph.Keys | Where-Object {
     $_ -match '^(System\.Management\.Automation|Microsoft\.PowerShell(?:\.[^/]+)?|Microsoft\.Management\.Infrastructure(?:\.[^/]+)?|DotCraft\.Shell(?:\.[^/]+)?)/'
