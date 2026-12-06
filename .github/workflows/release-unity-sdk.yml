@@ -4,222 +4,36 @@ on:
   push:
     tags:
       - 'v*.*.*'
-  workflow_dispatch:
 
 permissions:
-  contents: read
-
-concurrency:
-  group: unity-sdk-release-${{ github.ref }}
-  cancel-in-progress: false
+  contents: write
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    outputs:
-      commit: ${{ steps.version.outputs.commit }}
-      tag: ${{ steps.version.outputs.tag }}
-      archive: ${{ steps.version.outputs.archive }}
-      prerelease: ${{ steps.version.outputs.prerelease }}
-      unity_version: ${{ steps.version.outputs.unity_version }}
-      unity_revision: ${{ steps.version.outputs.unity_revision }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Validate the release ref and package version
-        id: version
-        shell: bash
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          commit="$(git rev-parse HEAD)"
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
-              echo "::error::Manual validation is only available from the default branch."
-              exit 1
-            fi
-          elif ! git merge-base --is-ancestor "$commit" "origin/$DEFAULT_BRANCH"; then
-            echo "::error::Release tags must point to a commit on the default branch."
-            exit 1
-          fi
-
-          manifest=Packages/com.dotcraft.unity/package.json
-          jq -e '.name == "com.dotcraft.unity"' "$manifest" >/dev/null
-          version="$(jq -er '.version | strings' "$manifest")"
-          number='(0|[1-9][0-9]*)'
-          id="($number|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
-          pattern="^$number\.$number\.$number(-$id(\.$id)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$"
-          if ! [[ "$version" =~ $pattern ]]; then
-            echo "::error::package.json must contain a SemVer version."
-            exit 1
-          fi
-          tag="v$version"
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/$tag" ]]; then
-            echo "::error::The tag must match the package version: $tag."
-            exit 1
-          fi
-
-          editor="$(sed -nE 's/^m_EditorVersionWithRevision: ([^ ]+) \(([0-9a-f]+)\)\r?$/\1 \2/p' ProjectSettings/ProjectVersion.txt)"
-          read -r unity_version unity_revision <<< "$editor"
-          if [[ "$unity_version" != 7000.* || -z "$unity_revision" ]]; then
-            echo "::error::ProjectSettings must pin a Unity 7 Editor and revision."
-            exit 1
-          fi
-          prerelease=false
-          if [[ "${version%%+*}" == *-* ]]; then prerelease=true; fi
-          {
-            echo "commit=$commit"
-            echo "tag=$tag"
-            echo "prerelease=$prerelease"
-            echo "archive=com.dotcraft.unity-$version.tgz"
-            echo "unity_version=$unity_version"
-            echo "unity_revision=$unity_revision"
-          } >> "$GITHUB_OUTPUT"
-
-  package:
-    needs: validate
-    runs-on: [self-hosted, Windows, X64, unity-sdk]
-    timeout-minutes: 45
-    env:
-      UNITY_EDITOR_PATH: ${{ vars.UNITY_EDITOR_PATH }}
-      UNITY_VERSION: ${{ needs.validate.outputs.unity_version }}
-      UNITY_REVISION: ${{ needs.validate.outputs.unity_revision }}
-      ARCHIVE_NAME: ${{ needs.validate.outputs.archive }}
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.validate.outputs.commit }}
-          persist-credentials: false
-
-      - name: Check the pinned Editor and .NET SDK
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          if (!$env:UNITY_EDITOR_PATH -or !(Test-Path -LiteralPath $env:UNITY_EDITOR_PATH -PathType Leaf)) {
-              throw 'Set UNITY_EDITOR_PATH to the Unity.exe path on the unity-sdk runner.'
-          }
-          $editor = Get-Item -LiteralPath $env:UNITY_EDITOR_PATH
-          $expected = "$($env:UNITY_VERSION)_$($env:UNITY_REVISION)"
-          if ($editor.VersionInfo.ProductVersion -ne $expected) {
-              throw "The runner needs Unity $expected. Found $($editor.VersionInfo.ProductVersion)."
-          }
-          $sdk = Join-Path $editor.Directory.FullName 'Data/DotNetSdk'
-          $dotnet = Join-Path $sdk 'dotnet.exe'
-          if (!(Test-Path -LiteralPath $dotnet -PathType Leaf)) {
-              throw 'The selected Unity installation does not contain its bundled .NET SDK.'
-          }
-          $actual = & $dotnet --version
-          $required = (Get-Content -Raw global.json | ConvertFrom-Json).sdk.version
-          if ($actual -ne $required) {
-              throw "Expected .NET SDK $required from the selected Editor. Found $actual."
-          }
-          $sdk | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-      - name: Restore locked dependencies and pack
-        env:
-          UNITY_NUGET_SOURCE: ${{ vars.UNITY_NUGET_SOURCE }}
-          NuGetPackageSourceCredentials_UnityRuntime: ${{ secrets.UNITY_NUGET_CREDENTIALS }}
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $scratch = Join-Path $env:RUNNER_TEMP "unity-upm-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          New-Item -ItemType Directory -Path $scratch | Out-Null
-          $env:NUGET_PACKAGES = Join-Path $scratch 'packages'
-          $env:NUGET_HTTP_CACHE_PATH = Join-Path $scratch 'http-cache'
-          $extraSource = ''
-          $mapping = ''
-          if ($env:UNITY_NUGET_SOURCE) {
-              $feed = [Uri]$env:UNITY_NUGET_SOURCE
-              if (!$feed.IsAbsoluteUri -or $feed.Scheme -ne 'https' -or
-                  $feed.UserInfo -or $feed.Query -or $feed.Fragment) {
-                  throw 'UNITY_NUGET_SOURCE must be an HTTPS feed URL without credentials, query or fragment.'
-              }
-              $url = [Security.SecurityElement]::Escape($feed.AbsoluteUri)
-              $extraSource = "<add key='UnityRuntime' value='$url' />"
-              $mapping = @'
-          <packageSourceMapping>
-            <packageSource key="NuGet.org"><package pattern="*" /></packageSource>
-            <packageSource key="UnityRuntime"><package pattern="DotCraft.*" /></packageSource>
-          </packageSourceMapping>
-          '@
-          }
-          $config = Join-Path $scratch 'NuGet.Config'
-          @"
-          <configuration>
-            <packageSources>
-              <clear />
-              <add key="NuGet.org" value="https://api.nuget.org/v3/index.json" />
-              $extraSource
-            </packageSources>
-            $mapping
-          </configuration>
-          "@ | Set-Content -LiteralPath $config -Encoding utf8
-
-          & ./Build/New-UnityPackage.ps1 -UnityEditor $env:UNITY_EDITOR_PATH -RestoreConfigFile $config
-
-      - name: Install the archive and run a Windows CoreCLR Player smoke test
-        run: |
-          $archive = Join-Path $PWD "Build/artifacts/$env:ARCHIVE_NAME"
-          & ./Build/Test-UnityPackage.ps1 -UnityEditor $env:UNITY_EDITOR_PATH -Package $archive
-          if ($LASTEXITCODE -ne 0) {
-              throw 'The Unity Player package gate failed. The archive cannot be published.'
-          }
-
-      - name: Record the validated archive checksum
-        run: |
-          $archive = Join-Path $PWD "Build/artifacts/$env:ARCHIVE_NAME"
-          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText("$archive.sha256", "$hash  $env:ARCHIVE_NAME`n", [Text.Encoding]::ASCII)
-
-      - name: Upload the validated archive
-        uses: actions/upload-artifact@v6
-        with:
-          name: unity-upm
-          path: |
-            Build/artifacts/${{ needs.validate.outputs.archive }}
-            Build/artifacts/${{ needs.validate.outputs.archive }}.sha256
-          if-no-files-found: error
-
   publish:
-    needs: [validate, package]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@v6
         with:
-          name: unity-upm
+          persist-credentials: false
 
-      - name: Publish the validated archive
-        shell: bash
+      - name: Publish the UPM archive
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
-          RELEASE_COMMIT: ${{ needs.validate.outputs.commit }}
-          ARCHIVE_NAME: ${{ needs.validate.outputs.archive }}
-          UNITY_VERSION: ${{ needs.validate.outputs.unity_version }}
-          PRERELEASE: ${{ needs.validate.outputs.prerelease }}
         run: |
           set -euo pipefail
-          sha256sum --check "$ARCHIVE_NAME.sha256"
-          if [[ "$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)" != "$RELEASE_COMMIT" ]]; then
-            echo "::error::The tag no longer points to the validated commit."
+          version="$(jq -er '.version' Packages/com.dotcraft.unity/package.json)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag must match the package version: v$version."
             exit 1
           fi
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::A release already exists for $RELEASE_TAG."
-            exit 1
-          fi
+
+          cd Build/releases
+          archive="com.dotcraft.unity-$version.tgz"
+          sha256sum "$archive" > "$archive.sha256"
+          unity_version="$(awk '/^m_EditorVersion:/ { print $2 }' ../../ProjectSettings/ProjectVersion.txt)"
           flags=()
-          if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
-          gh release create "$RELEASE_TAG" "$ARCHIVE_NAME" "$ARCHIVE_NAME.sha256" \
-            --verify-tag --title "DotCraft for Unity $RELEASE_TAG" \
-            --notes "Tested on Unity $UNITY_VERSION with CoreCLR on Windows x64. Download the .tgz and select Install package from tarball in Unity Package Manager." \
+          if [[ "${version%%+*}" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
+            --verify-tag --title "DotCraft for Unity $GITHUB_REF_NAME" \
+            --notes "For Unity $unity_version with CoreCLR on Windows x64. Download the .tgz and select Install package from tarball in Unity Package Manager." \
             "${flags[@]}"

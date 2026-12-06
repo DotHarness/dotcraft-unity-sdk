@@ -1,6 +1,6 @@
 {
   "name": "com.dotcraft.unity",
-  "version": "0.1.0-preview.2",
+  "version": "0.1.0",
   "displayName": "DotCraft for Unity",
   "description": "Hosts a DotCraft Agent runtime inside a Unity 7 CoreCLR application.",
   "unity": "7000.0",

@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[0.16.3-local.unity.12d78bef2, 0.16.3-local.unity.12d78bef2]",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "ArbDeA4gCjIv2i9SMSBQ1PkjzA90411+NIMk9CcMlInDnGASrnv25swSNduQIKbxNjMCto116/EE3a+lJb4XMg==",
+        "contentHash": "lTe88x1DgeXofVrZHbWuepzvqwr2jLBrE3bi506TXYIq31JYcG7dtJ6y7CtJJGLtTnK9l9gjZNeEUNutMGUeJA==",
         "dependencies": {
           "DotCraft.Agents.Anthropic": "[0.16.3-local.unity.12d78bef2]",
           "DotCraft.Agents.OpenAI": "[0.16.3-local.unity.12d78bef2]",
@@ -61,7 +61,7 @@
       "DotCraft.Agents": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "GxChZZsmuWyNDvJSKEJgVlxjWFVk6Fe0fpa6yYEK9s75Cz+swClorUpDZK9JmFSNqBpZVnjVF77KDojCXAMQlA==",
+        "contentHash": "CNq+hda9rl5ZXtY8s6Q6zL075ptUnrL9UeSGtUVUwUzJ+eeK4X0m3n2MDBxbHRTdgj1DsOKzJlL4U+s16fAqnw==",
         "dependencies": {
           "DotCraft.Imaging": "[0.16.3-local.unity.12d78bef2]",
           "Microsoft.Extensions.AI": "10.11.0"
@@ -70,7 +70,7 @@
       "DotCraft.Agents.Anthropic": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "v6IjQhemWgcKEs8k9taNNIzhgQtj9yWM6zRLAyIIFgVw3TEHv4I/nG8snddI5WiKvIfMlu8potgbgXrDGI8ocA==",
+        "contentHash": "rGkRKO03lHe9dWF0sxnjPsPd0+MwT4gt6Vw/0+ehaAYKDUnXdbuGJjp6v3Hl4mCIFAczv8S+rXkRKL8F4FseHQ==",
         "dependencies": {
           "Anthropic": "13.16.0",
           "DotCraft.Agents": "[0.16.3-local.unity.12d78bef2]"
@@ -79,7 +79,7 @@
       "DotCraft.Agents.OpenAI": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "PLNKu1euAcTgL3I+FvDCfhWZc7+xA6FmblwRGM4HiGXLzmhiq3xnVuQh327ng8RUN2SRpxJpNzgVZd2L+OE7cw==",
+        "contentHash": "B2/V8Kve9MARIaFRVjePQp18LYXAFCVx72U3CuZFOwaP7aGKvItTMrf+oWSlAFzdWwocQtVBhCSAyUU4a9q/SQ==",
         "dependencies": {
           "DotCraft.Agents": "[0.16.3-local.unity.12d78bef2]",
           "Microsoft.Extensions.AI.OpenAI": "10.11.0",
@@ -90,7 +90,7 @@
       "DotCraft.Agents.OpenRouter": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "iE/7kCwjCuciaBhMs7wEaFQKBysf179BVksFeSSJwQASKhhD/jMWzz9eXnBne34HVrQgCX79CZZb1ivPjBrVrg==",
+        "contentHash": "BojxDCpNm5rwhFTMSEYyFmCV3gogH5kFVF4L6XYTV/d+XLjISA9fKGbafv6sT42eaFMaMRha1SKgSbBLOd7qdA==",
         "dependencies": {
           "DotCraft.Agents.Anthropic": "[0.16.3-local.unity.12d78bef2]",
           "DotCraft.Agents.OpenAI": "[0.16.3-local.unity.12d78bef2]"
@@ -99,7 +99,7 @@
       "DotCraft.Agents.Remote": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "578Lx8JQd6l0nKiFwOYSce29f8fz1THlrJ6GVv3BLzx1rWuecdqN92agebL2nGgo47vnG90YB7SgPs+m8uRN6Q==",
+        "contentHash": "oleIEK/6ue+VqRQQQHLyle0UqrajXsYF2Ufe2yKrym6QqSMBDBdtzv3b02HuLEDtD4OlaJvNwG+9UMmsGExhXw==",
         "dependencies": {
           "DotCraft.Agents": "[0.16.3-local.unity.12d78bef2]"
         }
@@ -107,7 +107,7 @@
       "DotCraft.Core": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "MK8jrTgEzRyfCC8nLa5LSjxqwRK0GxnFQSLOJ2Bsg/K5oDaHiEVDMz5tPAhHFRdK5SKUFUa81+2CW7NmMw3USg==",
+        "contentHash": "UL6JVDL3eq+KhKvUKPGmPViQFEJTyoNR395dj0qAkL2kJixf5QjiNUg40xgnSw2IFY5QqYRyXYoX0p8me8HIPA==",
         "dependencies": {
           "DiffPlex": "1.7.2",
           "DotCraft.Agents": "[0.16.3-local.unity.12d78bef2]",
@@ -127,12 +127,12 @@
       "DotCraft.Imaging": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "kMCGXKpMwLCPbJvwWnpnZLUNIdXDoiipE/+jTgDEQpRB9vd0DnRqPmPGbW3Iho5SnRfjd6VTSNtCrciOEMum0g=="
+        "contentHash": "pax6LMvUCyWu+oTwZ7kp5oshRdDnjRWdNwo/faRibZfvak8HkAf+V9nYp4FCQ0Alu0Y5bsZlbqoxBl3ZRtqkXw=="
       },
       "DotCraft.Runtime": {
         "type": "Transitive",
         "resolved": "0.16.3-local.unity.12d78bef2",
-        "contentHash": "4y3BX7xBIGKQOPoEK/xr8vIU3BKTzAxOirp6XiwOD8davIduKADJioPSD7gntcNa4SwapYtMx76ahi3hV0+NBQ==",
+        "contentHash": "jSQkMJGg3TF7EVpOK7vA9vXduu//Cl4P5tLgQVWDzen2MFLLOPux8XM6LObdolGYjXpiQ/qjrXKyutJaX7AK+A==",
         "dependencies": {
           "DotCraft.Core": "[0.16.3-local.unity.12d78bef2]",
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",
